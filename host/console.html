@@ -82,7 +82,9 @@ td.num{font-family:var(--mono);text-align:right;white-space:nowrap} th.num{text-
 td.lv{font-family:var(--mono);white-space:nowrap;font-size:12px}
 td.lv b{font-size:13px}
 tr:last-child td{border-bottom:0}
-tr.elim td{opacity:.45}
+tr.elim td{opacity:.5}
+tr.elim td.team{opacity:1;color:#FF9B9B;font-size:15px}
+tr.elim td.team::before{content:'✕ '}
 .team{font-weight:700}
 .emails{color:var(--mist);font-size:12px;word-break:break-all}
 .badge{display:inline-block;font:700 11px var(--body);padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid}
@@ -120,14 +122,35 @@ body.screenmode #app > :not(#screen){display:none!important}
 .sc-tiles .tile .label{font-size:clamp(11px,1.1vw,14px)}
 .sc-legend{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;color:var(--mist);font-size:clamp(13px,1.3vw,17px);margin-bottom:12px}
 .sc-legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
-.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.chip{border-radius:12px;padding:10px 14px;font:700 clamp(14px,1.4vw,19px) var(--body);border:2px solid;display:flex;justify-content:space-between;gap:8px;align-items:center;min-width:0}
-.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.chip{border-radius:12px;padding:12px 16px;font:700 clamp(17px,1.7vw,24px)/1.2 var(--body);border:2px solid;display:flex;justify-content:space-between;gap:10px;align-items:center;min-width:0}
+.chip span{overflow-wrap:break-word;min-width:0;flex:1 1 auto}
 .chip small{font:600 clamp(11px,1.1vw,14px) var(--mono);opacity:.85;flex:none}
 .chip.in{color:var(--ok);border-color:rgba(53,211,154,.6);background:rgba(53,211,154,.08)}
 .chip.play{color:var(--cyan);border-color:rgba(127,227,245,.5);background:rgba(127,227,245,.06)}
 .chip.reg{color:var(--gold);border-color:rgba(255,210,74,.5);background:rgba(255,210,74,.06)}
-.chip.out{color:#7d7590;border-color:#3b3249;background:#16131c;text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.chip.gone{color:#FFD6D6;border-color:rgba(255,107,107,.7);background:rgba(255,107,107,.12)}
+.chip.gone b{color:var(--bad);flex:none;font-size:.9em}
+.chip.gone small{color:#FF9B9B}
+.sc-sec{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:22px 0 10px;font:900 clamp(18px,2vw,28px) var(--display);letter-spacing:.06em}
+.sc-sec.ok{color:var(--ok)} .sc-sec.bad{color:var(--bad)} .sc-sec.cy{color:var(--cyan)}
+.sc-sec small{font:600 clamp(12px,1.2vw,16px) var(--body);letter-spacing:.04em;color:var(--mist)}
+/* elimination banner on the main screen */
+.elim-ov{position:fixed;inset:0;z-index:80;background:rgba(8,7,11,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 4vw;text-align:center;animation:ovIn .4s ease}
+.elim-ov h2{font:900 clamp(40px,7vw,96px) var(--display);color:var(--bad);letter-spacing:.08em;margin:0;text-shadow:0 0 50px rgba(255,107,107,.35)}
+.elim-ov p{font:600 clamp(16px,1.8vw,24px) var(--body);color:var(--mist);margin:6px 0 26px}
+.elim-ov .names{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px;max-width:1500px;max-height:62vh;overflow:auto}
+.elim-ov .names div{font:800 clamp(22px,2.8vw,40px)/1.2 var(--body);color:#FFE3E3;border:2px solid rgba(255,107,107,.7);background:rgba(255,107,107,.12);border-radius:14px;padding:10px 20px}
+.elim-ov .bar{height:4px;background:var(--bad);border-radius:4px;margin-top:28px;width:min(600px,80vw);transform-origin:left;animation:ovBar 15s linear forwards}
+@keyframes ovIn{from{opacity:0;transform:scale(1.03)}}
+@keyframes ovBar{to{transform:scaleX(0)}}
+/* eliminated panel in the host console */
+.outcard{margin-top:16px;border-color:rgba(255,107,107,.45)}
+.outcard h2{font:900 20px var(--display);color:var(--bad);margin:0 0 4px;letter-spacing:.05em}
+.outgrp{margin-top:12px}
+.outgrp .label{color:#FF9B9B;margin-bottom:8px}
+.outnames{display:flex;flex-wrap:wrap;gap:8px}
+.outnames span{font:700 17px var(--body);color:#FFE3E3;border:1px solid rgba(255,107,107,.55);background:rgba(255,107,107,.1);border-radius:10px;padding:7px 13px}
 .sc-final{text-align:center}
 .sc-final .crown{font-size:clamp(60px,9vw,110px);line-height:1.15;margin-bottom:6px}
 .sc-final .wname{font:900 clamp(40px,7vw,96px) var(--display);color:var(--gold);letter-spacing:.04em;text-shadow:0 0 50px var(--goldGlow)}
@@ -157,8 +180,9 @@ body.screenmode #app > :not(#screen){display:none!important}
     <div class="sc-final" id="scFinal" hidden></div>
     <div class="sc-tiles" id="scTiles"></div>
     <div class="sc-legend" id="scLegend"></div>
-    <div class="sc-grid" id="scGrid"></div>
+    <div id="scGrid"></div>
     <button class="small sc-exit" id="scExit">✕</button>
+    <div class="elim-ov" id="elimOv" hidden></div>
   </section>
   <header>
     <h1>DATA HUNT<small>Host console · 3 levels · Round <span id="roundNo">1</span></small></h1>
@@ -241,6 +265,12 @@ body.screenmode #app > :not(#screen){display:none!important}
     <div class="podium" id="podium"></div>
   </section>
 
+  <section class="card outcard" id="outCard" hidden>
+    <h2>✕ Eliminated teams</h2>
+    <div class="sub" id="outSub"></div>
+    <div id="outList"></div>
+  </section>
+
   <div class="toolbar">
     <h3 id="tableTitle">Teams</h3>
     <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
@@ -254,7 +284,7 @@ body.screenmode #app > :not(#screen){display:none!important}
     <table>
       <thead><tr>
         <th>#</th><th>Team</th><th>Members · Email IDs</th><th>Sets</th><th>Status</th>
-        <th class="l1">L1 Easy</th><th class="l2">L2 Medium</th><th class="l3">L3 Hard</th>
+        <th class="l1">L1 Quiz</th><th class="l2">L2</th><th class="l3">L3</th>
         <th class="num">Total</th><th id="qHead">Qualify</th><th class="num">Seen</th><th></th>
       </tr></thead>
       <tbody id="tbody"></tbody>
@@ -269,7 +299,7 @@ body.screenmode #app > :not(#screen){display:none!important}
 const $ = id => document.getElementById(id);
 const API = location.origin;
 const PLAN = {1:25, 2:40, 3:55};
-const TAG = {1:'Easy', 2:'Medium', 3:'Hard'};
+const TAG = {1:'Pitch & Popcorn', 2:'Corporate Archipelago', 3:'Market Maze'};
 const LS = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
 let PIN = LS.get('dh_host_pin') || '';
 let cfg = null, teams = [], levels = [], skew = 0, round = 1, lastOk = 0;
@@ -379,9 +409,9 @@ function renderSteps(){
   const L = LVL(), ph = phaseOf(cfg);
   const items = [
     { k:'Step 1', t:'Registration', m:'~10 min', s:'', st: L === 0 ? 'now' : 'done' },
-    { k:'Step 2', t:'Level 1 · Easy', m:PLAN[1] + ' min', s:'s1', st: L === 1 ? 'now' : L > 1 ? 'done' : '' },
-    { k:'Step 3', t:'Level 2 · Medium', m:PLAN[2] + ' min', s:'s2', st: L === 2 ? 'now' : L > 2 ? 'done' : '' },
-    { k:'Step 4', t:'Level 3 · Hard', m:PLAN[3] + ' min', s:'s3', st: L === 3 && ph !== 'ended' ? 'now' : L === 3 ? 'done' : '' },
+    { k:'Step 2', t:'Level 1 · Pitch & Popcorn', m:PLAN[1] + ' min', s:'s1', st: L === 1 ? 'now' : L > 1 ? 'done' : '' },
+    { k:'Step 3', t:'Level 2 · Corporate Archipelago', m:PLAN[2] + ' min', s:'s2', st: L === 2 ? 'now' : L > 2 ? 'done' : '' },
+    { k:'Step 4', t:'Level 3 · Market Maze', m:PLAN[3] + ' min', s:'s3', st: L === 3 && ph !== 'ended' ? 'now' : L === 3 ? 'done' : '' },
     { k:'Step 5', t:'Prize & results', m:'~10 min', s:'', st: L === 3 && ph === 'ended' ? 'now' : '' }
   ];
   $('steps').innerHTML = items.map(i => `<div class="step ${i.s} ${i.st}"><div class="k">${i.k}</div><div class="t">${i.t}</div><div class="m">${i.m}</div></div>`).join('');
@@ -487,7 +517,43 @@ function renderAll(){
     allDoneSpoken = true; say('All teams have finished level ' + L + '. You can end the level now.'); toast('✅ Every team has finished Level ' + L);
   }
   if (playing > 0) allDoneSpoken = false;
+  renderOutCard(rows);
   renderScreen(rows);
+}
+
+/* ---------- eliminated teams (grouped by the level they went out after) ---------- */
+function outGroups(rows){
+  const L = LVL(), g = [];
+  for (let n = L - 1; n >= 1; n--) {
+    const list = rows.filter(t => t.st.k === 'out' && t.allowed === n).sort((a, b) => b.total - a.total || String(a.team).localeCompare(String(b.team)));
+    if (list.length) g.push({ n, list });
+  }
+  return g;
+}
+function renderOutCard(rows){
+  const g = outGroups(rows), total = g.reduce((s, x) => s + x.list.length, 0);
+  $('outCard').hidden = !total;
+  if (!total) return;
+  $('outSub').textContent = total + ' team' + (total === 1 ? ' is' : 's are') + ' out of the hunt. The main screen shows the same list.';
+  $('outList').innerHTML = g.map(x => `<div class="outgrp"><div class="label">Out after Level ${x.n} · ${esc(TAG[x.n])} — ${x.list.length} team${x.list.length === 1 ? '' : 's'}</div><div class="outnames">${x.list.map(t => '<span>' + esc(t.team) + '</span>').join('')}</div></div>`).join('');
+}
+function screenOutSections(rows){
+  return outGroups(rows).map(x => `<div class="sc-sec bad">✕ Eliminated after Level ${x.n} <small>${x.list.length} team${x.list.length === 1 ? '' : 's'}</small></div><div class="sc-grid">${x.list.map(t => chip('gone', t.team, t.r[x.n] ? t.r[x.n].solved + '/5' : '')).join('')}</div>`).join('');
+}
+/* big banner on the projector the moment teams are knocked out */
+let seenOut = null, seenOutKey = '', ovTimer = null;
+function checkNewEliminations(rows){
+  const key = round + '';
+  const out = rows.filter(t => t.st.k === 'out');
+  if (seenOut === null || seenOutKey !== key) { seenOut = new Set(out.map(t => t.team_key)); seenOutKey = key; return; }
+  const fresh = out.filter(t => !seenOut.has(t.team_key));
+  fresh.forEach(t => seenOut.add(t.team_key));
+  if (!fresh.length) return;
+  const n = fresh[0].allowed;
+  const ov = $('elimOv');
+  ov.innerHTML = `<h2>ELIMINATED</h2><p>${fresh.length} team${fresh.length === 1 ? '' : 's'} out after Level ${n} · ${esc(TAG[n] || '')} — thank you for playing!</p><div class="names">${fresh.sort((a, b) => String(a.team).localeCompare(String(b.team))).map(t => '<div>' + esc(t.team) + '</div>').join('')}</div><div class="bar"></div>`;
+  ov.hidden = false;
+  clearTimeout(ovTimer); ovTimer = setTimeout(() => { ov.hidden = true; }, 15000);
 }
 
 
@@ -499,8 +565,9 @@ if (SCREEN) {
   document.title = 'DATA HUNT — Main screen';
   $('scExit').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else window.close(); };
   $('screen').addEventListener('dblclick', () => { try{ document.documentElement.requestFullscreen(); }catch(e){} });
+  $('elimOv').addEventListener('click', e => { e.stopPropagation(); $('elimOv').hidden = true; });
 }
-function chip(cls, name, extra){ return `<div class="chip ${cls}"><span>${esc(name)}</span>${extra ? '<small>' + esc(extra) + '</small>' : ''}</div>`; }
+function chip(cls, name, extra){ return `<div class="chip ${cls}">${cls === 'gone' ? '<b>✕</b>' : ''}<span>${esc(name)}</span>${extra ? '<small>' + esc(extra) + '</small>' : ''}</div>`; }
 function renderScreen(rows){
   if (!SCREEN) return;
   const ph = phaseOf(cfg), L = LVL(), left = secondsLeft(cfg);
@@ -516,17 +583,21 @@ function renderScreen(rows){
   if (ph === 'idle') {
     phase = '📝 Registration is open — the hunt starts soon';
     tiles = [tile('gold', 'Teams registered', rows.length), tile('', 'Players', rows.reduce((n, t) => n + playersOf(t).length, 0))];
-    grid = rows.map(t => chip('reg', t.team)).join('');
+    grid = '<div class="sc-grid">' + rows.map(t => chip('reg', t.team)).join('') + '</div>';
   } else if (checkpoint) {
     const rule = LS.get('dh_qrule') || 'min'; $('qRule').value = rule; $('qVal').value = LS.get('dh_qval') || (rule === 'min' ? 3 : 10);
     try{ overrides = JSON.parse(LS.get('dh_ovr') || '{}'); }catch(e){}
     const q = qualifiers(rows, L);
     const pass = q.pool.filter(t => q.pass.has(t.team_key)).sort((a, b) => b.total - a.total);
-    const fail = rows.filter(t => !q.pass.has(t.team_key));
+    const failNow = rows.filter(t => t.allowed >= L && !q.pass.has(t.team_key)).sort((a, b) => b.total - a.total || String(a.team).localeCompare(String(b.team)));
+    const outBefore = rows.filter(t => t.allowed < L).length;
     phase = '🛑 Level ' + L + ' is over — green teams go to Level ' + (L + 1);
-    tiles = [tile('ok', 'Qualified for Level ' + (L + 1), pass.length), tile('bad', 'Out of the game', fail.length)];
-    legend = `<span><i style="background:var(--ok)"></i>Qualified → Level ${L + 1}</span><span><i style="background:#3b3249"></i>Out of the game</span>`;
-    grid = pass.map(t => chip('in', t.team, t.r[L] ? t.r[L].solved + '/5' : '')).join('') + fail.map(t => chip('out', t.team, '')).join('');
+    tiles = [tile('ok', 'Qualified for Level ' + (L + 1), pass.length), tile('bad', 'Eliminated after Level ' + L, failNow.length)];
+    if (outBefore) tiles.push(tile('', 'Out earlier', outBefore));
+    legend = `<span><i style="background:var(--ok)"></i>Qualified → Level ${L + 1}</span><span><i style="background:var(--bad)"></i>Eliminated</span>`;
+    grid = `<div class="sc-sec ok">✓ Qualified for Level ${L + 1} <small>${pass.length} team${pass.length === 1 ? '' : 's'}</small></div><div class="sc-grid">` + pass.map(t => chip('in', t.team, t.r[L] ? t.r[L].solved + '/5' : '')).join('') + '</div>' +
+      (failNow.length ? `<div class="sc-sec bad">✕ Eliminated after Level ${L} <small>${failNow.length} team${failNow.length === 1 ? '' : 's'}</small></div><div class="sc-grid">` + failNow.map(t => chip('gone', t.team, t.r[L] ? t.r[L].solved + '/5' : 'no result')).join('') + '</div>' : '') +
+      screenOutSections(rows);
   } else if (final) {
     const f = rows.filter(t => t.r[3] || t.allowed >= 3).sort((a, b) => b.total - a.total || a.sumTime - b.sumTime);
     phase = '';
@@ -534,16 +605,17 @@ function renderScreen(rows){
     $('scFinal').innerHTML = w ? `<div class="crown">🏆</div><div class="label" style="font-size:16px">Winner</div><div class="wname">${esc(w.team)}</div>
       <div class="wmeta">${w.total} points · ${w.sumSolved}/15 solved · ${fmt(w.sumTime)}</div>
       <div class="runners">${f.slice(1, 3).map((t, i) => `<div class="tile gold"><div class="label">${i ? '🥉 Third' : '🥈 Runner-up'}</div><div class="v">${esc(t.team)}</div><div class="sub">${t.total} pts · ${fmt(t.sumTime)}</div></div>`).join('')}</div>` : '<div class="wname">Hunt over</div>';
-    grid = f.slice(3).map((t, i) => chip('in', (i + 4) + '. ' + t.team, t.total + ' pts')).join('');
+    grid = (f.length > 3 ? '<div class="sc-sec ok">Finalists</div><div class="sc-grid">' + f.slice(3).map((t, i) => chip('in', (i + 4) + '. ' + t.team, t.total + ' pts')).join('') + '</div>' : '') + screenOutSections(rows);
   } else {
     const inL = rows.filter(t => t.allowed >= L && t.st.k !== 'nostart'), outL = rows.filter(t => t.allowed < L || t.st.k === 'nostart');
     const playing = inL.filter(t => t.st.k === 'play' || t.st.k === 'reg'), done = inL.filter(t => t.st.k === 'wait' || t.st.k === 'done');
     phase = ph === 'paused' ? '⏸ Paused by the organiser' : '🟢 Level ' + L + ' is running';
     tiles = [tile('gold', 'Teams in Level ' + L, inL.length), tile('cyan', 'Playing', playing.length), tile('ok', 'Finished — waiting', done.length)];
-    if (L > 1) tiles.push(tile('bad', 'Out of the game', outL.length));
-    legend = `<span><i style="background:var(--cyan)"></i>Playing</span><span><i style="background:var(--ok)"></i>Finished level ${L}</span>` + (L > 1 ? '<span><i style="background:#3b3249"></i>Out of the game</span>' : '');
-    grid = playing.map(t => chip('play', t.team)).join('') + done.map(t => chip('in', t.team, '✓')).join('') + (L > 1 ? outL.map(t => chip('out', t.team)).join('') : '');
+    if (L > 1) tiles.push(tile('bad', 'Eliminated', outL.length));
+    legend = `<span><i style="background:var(--cyan)"></i>Playing</span><span><i style="background:var(--ok)"></i>Finished level ${L}</span>` + (L > 1 ? '<span><i style="background:var(--bad)"></i>Eliminated</span>' : '');
+    grid = '<div class="sc-grid">' + playing.map(t => chip('play', t.team)).join('') + done.map(t => chip('in', t.team, '✓')).join('') + '</div>' + (L > 1 ? screenOutSections(rows) : '');
   }
+  checkNewEliminations(rows);
   $('scPhase').textContent = phase;
   $('scFinal').hidden = !final;
   $('scTiles').innerHTML = tiles.join(''); $('scLegend').innerHTML = legend; $('scGrid').innerHTML = grid;
@@ -563,6 +635,7 @@ function onPhaseChange(from, to){
     }, 12000);
   }
   if (tp === 'running' && fl !== tl) { say('Level ' + tl + ', ' + TAG[tl] + ', has started.'); $('minsInput').value = PLAN[Math.min(3, +tl + 1)]; }
+  if (tl === '0' && fl !== '0') $('minsInput').value = PLAN[1];   // new round → Level 1 default again
 }
 function say(text){
   if (!$('voiceChk').checked || !('speechSynthesis' in window)) return;
@@ -591,7 +664,7 @@ $('startBtn').onclick = () => {
   const nx = nextLevel(); if (!nx) return;
   const m = Math.max(1, Math.min(600, parseInt($('minsInput').value, 10) || PLAN[nx]));
   let qualified = null, msg;
-  if (nx === 1) msg = 'Start Level 1 (Easy) now for ' + m + ' minutes?\n\n' + teams.length + ' registered team' + (teams.length === 1 ? '' : 's') + ' go straight into the game.';
+  if (nx === 1) msg = 'Start Level 1 (Pitch & Popcorn quiz) now for ' + m + ' minutes?\n\n' + teams.length + ' registered team' + (teams.length === 1 ? '' : 's') + ' go straight into the game.';
   else {
     const q = qualifiers(model(), nx - 1); qualified = [...q.pass];
     if (!qualified.length) { toast('⚠️ No team is ticked to qualify.'); return; }
