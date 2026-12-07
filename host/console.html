@@ -254,8 +254,7 @@ body.screenmode #app > :not(#screen){display:none!important}
         <option value="toptotal">Top … teams by total score</option>
       </select>
       <input type="number" id="qVal" min="0" max="999" value="3">
-      <button class="small" id="qResetOverrides">Clear manual ticks</button>
-      <span class="sub" style="margin:0">Tick / untick a team in the table to override.</span>
+      <span class="sub" style="margin:0">Qualification is automatic — teams that meet this rule move on.</span>
     </div>
   </section>
 
@@ -377,7 +376,7 @@ function model(){
     return Object.assign({}, t, { r, allowed, total, sumTime, sumSolved, st, liveSolved: live ? t.solved|0 : null });
   });
 }
-/* who passes level L under the chosen rule (+ manual ticks) */
+/* who passes level L under the chosen rule (automatic) */
 function qualifiers(rows, L){
   const rule = $('qRule').value, v = Math.max(0, parseInt($('qVal').value, 10) || 0);
   const pool = rows.filter(t => t.allowed >= L && (t.r[L] || (t.cur_level|0) === L));
@@ -390,7 +389,6 @@ function qualifiers(rows, L){
     const key = rule === 'top' ? (a, b) => scoreOf(b) - scoreOf(a) || timeOf(a) - timeOf(b) : (a, b) => b.total - a.total || a.sumTime - b.sumTime;
     pool.slice().sort(key).slice(0, v).forEach(t => pass.add(t.team_key));
   }
-  rows.forEach(t => { const o = overrides[t.team_key]; if (o === true && t.allowed >= L) pass.add(t.team_key); if (o === false) pass.delete(t.team_key); });
   return { pool, pass };
 }
 
@@ -426,7 +424,7 @@ function renderClock(){
   let sub = '';
   if (ph === 'running' && cfg.endAt) sub = 'Every team stops at ' + new Date(new Date(cfg.endAt).getTime() - skew).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' }) + '.';
   if (ph === 'paused') sub = fmt(left) + ' will remain when you resume.';
-  if (ph === 'ended' && nx) sub = 'Check who qualifies below, then start Level ' + nx + '. Only ticked teams continue — the rest see a thank-you screen.';
+  if (ph === 'ended' && nx) sub = 'Qualifiers are picked automatically below, then start Level ' + nx + '. Only qualified teams continue — the rest see a thank-you screen.';
   if (ph === 'ended' && !nx) sub = 'Announce the winners. Download the Excel file for the record.';
   if (ph === 'idle') { const w = teams.length; sub = w ? w + ' team' + (w === 1 ? '' : 's') + ' registered. Press Start — every registered game opens Level 1 by itself.' : 'Teams appear below as they register.'; }
   $('phaseSub').textContent = sub;
@@ -487,14 +485,14 @@ function renderAll(){
   const reveal = ph === 'ended' || $('revealChk').checked;
   const sorted = rows.slice();
   if (final || checkpoint) sorted.sort((a, b) => (b.st.k !== 'out') - (a.st.k !== 'out') || b.total - a.total || a.sumTime - b.sumTime);
-  $('tableTitle').textContent = final ? 'Final standings' : checkpoint ? 'Level ' + L + ' standings — tick who qualifies' : 'Teams (join order)';
+  $('tableTitle').textContent = final ? 'Final standings' : checkpoint ? 'Level ' + L + ' standings — auto qualification' : 'Teams (join order)';
   $('qHead').textContent = checkpoint ? '→ L' + (L + 1) + '?' : 'Qualified';
   $('tbody').innerHTML = sorted.length ? sorted.map((t, i) => {
     const ago = t.last_seen ? Math.max(0, Math.round((now() - t.last_seen) / 1000)) : null;
     const ms = playersOf(t), es = String(t.emails || '').split(',').map(s => s.trim());
     let qcell = '';
     if (checkpoint) {
-      if (t.allowed >= L) qcell = `<label class="toggle"><input type="checkbox" class="qchk" data-q="${esc(t.team_key)}" ${q.pass.has(t.team_key) ? 'checked' : ''}>${overrides[t.team_key] !== undefined ? '<span style="font-size:11px;color:var(--amber)">manual</span>' : ''}</label>`;
+      if (t.allowed >= L) qcell = q.pass.has(t.team_key) ? '<span class="pass">✓ Qualified <span style="font-size:11px;color:var(--dim)">auto</span></span>' : '<span class="fail">✕ Out</span>';
       else qcell = '<span style="color:var(--dim)">—</span>';
     } else if (L >= 2) qcell = t.allowed >= L ? '<span class="pass">✓ L' + L + '</span>' : '<span class="fail">✕</span>';
     return '<tr class="' + (t.st.k === 'out' ? 'elim' : '') + '">' +
@@ -667,7 +665,7 @@ $('startBtn').onclick = () => {
   if (nx === 1) msg = 'Start Level 1 (Pitch & Popcorn quiz) now for ' + m + ' minutes?\n\n' + teams.length + ' registered team' + (teams.length === 1 ? '' : 's') + ' go straight into the game.';
   else {
     const q = qualifiers(model(), nx - 1); qualified = [...q.pass];
-    if (!qualified.length) { toast('⚠️ No team is ticked to qualify.'); return; }
+    if (!qualified.length) { toast('⚠️ No team meets the qualify rule.'); return; }
     msg = 'Start Level ' + nx + ' (' + TAG[nx] + ') for ' + m + ' minutes?\n\n' + qualified.length + ' team' + (qualified.length === 1 ? '' : 's') + ' move on. Every other team sees a thank-you screen. This cannot be undone.';
   }
   if (!confirm(msg)) return;
@@ -692,7 +690,6 @@ $('tbody').addEventListener('change', e => {
 });
 $('qRule').onchange = () => { $('qVal').value = $('qRule').value === 'min' ? 3 : 10; LS.set('dh_qrule', $('qRule').value); LS.set('dh_qval', $('qVal').value); renderAll(); };
 $('qVal').oninput = () => { LS.set('dh_qval', $('qVal').value); renderAll(); };
-$('qResetOverrides').onclick = () => { overrides = {}; LS.set('dh_ovr', '{}'); renderAll(); };
 $('revealChk').onchange = renderAll;
 $('minsInput').oninput = renderClock;
 $('voiceChk').checked = LS.get('dh_voice') !== 'off';
